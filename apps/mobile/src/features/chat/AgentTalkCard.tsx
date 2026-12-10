@@ -26,7 +26,8 @@ const MAX_WIDTH = 480;
  * inside one; under them the question in the asker's words (quiet, two lines at most), and, while it says something,
  * its state in its colour ("Respondendo", amber while it waits on the reader, red when it didn't finish), never a
  * clock. Once it came back the card is the two names and the question. The whole card is the tap: the two agents'
- * conversation, read only.
+ * conversation, read only. Sent into a hand-off thread (ADR 0095 addenda of 2026-12-09), its name and state come under
+ * the names ("#1 login por SSO · aberta"), the same down the chain of agents.
  * In a conversation of bubbles it is a bubble on the agents' column (its fill, its corners); in the other looks the
  * raised card with a hairline, on the words' column. Under a message's words it is part of that message's body, on its
  * column already.
@@ -39,6 +40,7 @@ export function AgentTalkCard({
   foot,
   onOpen,
   hint,
+  thread = null,
   below,
 }: {
   askers: readonly string[];
@@ -51,6 +53,8 @@ export function AgentTalkCard({
   onOpen?: (() => void) | undefined;
   /** What the card leaves out (why it failed), read to a screen reader. */
   hint?: string | null;
+  /** The hand-off thread it went to: its name ("#1 login por SSO") and its state in a word. */
+  thread?: { name: string; state: string } | null;
   /** Under the card: the rows a folded card lists once opened. */
   below?: ReactNode;
 }) {
@@ -81,6 +85,7 @@ export function AgentTalkCard({
             foot={foot}
             onOpen={onOpen}
             hint={hint}
+            thread={thread}
           />
         </RowPartContext.Provider>
       </BubblePartContext.Provider>
@@ -97,6 +102,7 @@ function Card({
   foot,
   onOpen,
   hint,
+  thread,
 }: {
   askers: readonly string[];
   asked: readonly string[];
@@ -105,6 +111,7 @@ function Card({
   foot: TalkCardFoot | null;
   onOpen?: (() => void) | undefined;
   hint?: string | null | undefined;
+  thread: { name: string; state: string } | null;
 }) {
   const { t, i18n } = useTranslation();
   const dir = useRowDirectory();
@@ -123,6 +130,7 @@ function Card({
         : foot?.tone === "bad"
           ? c.danger
           : c.muted;
+  const threadText = thread ? `${thread.name} · ${thread.state}` : null;
   const talking = t("agentTalk.talking", {
     from: namesText(t, askers.map(nameOf), 2),
     to: namesText(t, asked.map(nameOf), 2),
@@ -165,7 +173,7 @@ function Card({
       onPress={onOpen}
       disabled={!onOpen}
       accessibilityRole={onOpen ? "button" : "summary"}
-      accessibilityLabel={[talking, question, foot?.text].filter(Boolean).join(". ")}
+      accessibilityLabel={[talking, threadText, question, foot?.text].filter(Boolean).join(". ")}
       accessibilityHint={hint || undefined}
       style={styles.wrap}
       contentStyle={[styles.card, frame.style]}
@@ -175,6 +183,11 @@ function Card({
         <Icon name="right" size={14} color={c.faint} />
         {side(asked)}
       </View>
+      {threadText ? (
+        <Text variant="footnote" tone="muted" style={styles.question}>
+          {threadText}
+        </Text>
+      ) : null}
       {question ? (
         <Text variant="small" tone="muted" numberOfLines={2} style={styles.question}>
           {question}

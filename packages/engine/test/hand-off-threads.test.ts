@@ -272,7 +272,12 @@ describe("hand-off threads (ADR 0095 addendum of 2026-12-09)", () => {
     const spec = await addAgent("Spec");
     const lead = await runIn(f.agent.id, "@dev faz a issue 10");
     const t1 = threadOf(await tell(lead, "@spec", "Issue #10: login by SSO.", { thread: "new", title: "#10 SSO" }));
-    const listed = await openHandOffThreads(f.db, lead, false);
+    // Handing work on moved the lead's turn under the person's message (ADR 0095 addendum of 2026-12-11): its next
+    // context reads the run as it is now, and lists the thread from there.
+    const [moved] = await f.db.select().from(schema.agentRuns).where(eq(schema.agentRuns.id, lead.id));
+    if (!moved) throw new Error("no lead run");
+    expect(moved.replyInThread).toBe(true);
+    const listed = await openHandOffThreads(f.db, moved, false);
     expect(listed).toEqual([expect.objectContaining({ id: t1, title: "#10 SSO", handle: "spec", status: "queued" })]);
     expect(handOffThreadsBlock(listed)).toContain(t1);
 
@@ -293,7 +298,7 @@ describe("hand-off threads (ADR 0095 addendum of 2026-12-09)", () => {
     const [note] = await consultations();
     expect(note).toMatchObject({ status: "answered", answer: "Spec for #10 written: three tasks." });
     // Answered, the thread stays open for more until its sender closes it.
-    expect((await openHandOffThreads(f.db, lead, false))[0]).toMatchObject({ id: t1, status: "done" });
+    expect((await openHandOffThreads(f.db, moved, false))[0]).toMatchObject({ id: t1, status: "done" });
   });
 
   test("ask_agent opens a thread too, and its run answers there", async () => {

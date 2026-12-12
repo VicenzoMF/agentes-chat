@@ -269,6 +269,7 @@ the person had been talking with one of the agents.
   workspace with Jev or a small model routes as before, and nothing a lead carries (its turn on the room's picks,
   `channel.lead_turn` after other agents' work, team-watch's notices of unanswered room messages) reaches a channel
   nobody gave a lead. To keep an agent from answering the room, set it to answer only when mentioned.
+
 ## Addendum (2026-12-09): a thread per hand-off, opened, written to and closed by the sender
 
 An agent that hands two tasks to the same colleague (an orchestrator passing issue #10 and issue #11 to the agent that
@@ -304,6 +305,11 @@ back.
   `tell_agent`), and the confidential lock refuses it as it refuses `tell_agent`.
 - **Limits stay**: long work per agent and per workspace (`WORK_LIMITS`), the computer's line, the stretch limits and
   the depth of a chain count each thread's run as any other.
+
+- **With one subject, one thread (addendum of 2026-12-11)**: the two threads are in different places and both hold. The
+  sender's turn that hands work on goes on under the person's message, in the person's conversation; the task's own
+  thread is in the two agents' DM. "# Your threads with other agents" lists what the sender opened from where its turn
+  is now: once moved, from the person's thread, where every later turn of that subject runs.
 
 Left out: the apps show a hand-off thread as any thread of the agents' DM (ADR 0034 addendum of 2026-10-30) with its
 title; nothing of the web or the phone changes.
